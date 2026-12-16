@@ -274,14 +274,6 @@ export default async function AccountPage({ searchParams }) {
               <span>{action.title}</span>
             </Link>
           ))}
-          {!isCustomer && user.role !== "ADMIN" && (
-            <Link href="/admin" className={styles.providerCleanMenuItem}>
-              <span className={styles.providerCleanMenuIcon}>
-                <DashboardIcon name="grid" />
-              </span>
-              <span>Ver panel completo</span>
-            </Link>
-          )}
           {user.role === "ADMIN" && (
             <Link href="/admin/banners" className={styles.providerCleanMenuItem}>
               <span className={styles.providerCleanMenuIcon}>
@@ -390,11 +382,12 @@ export default async function AccountPage({ searchParams }) {
                     lineHeight: 1,
                   }}
                 >
-                  Pásate a <span style={{ color: "#7FE040" }}>Proveedor Pro</span>
+                  Todavía no tienes <span style={{ color: "#7FE040" }}>tienda</span>
                 </h2>
                 <p style={{ margin: "12px 0 0", color: "#555", fontSize: "0.95rem", lineHeight: 1.6 }}>
-                  Tu cuenta todavía no tiene una tienda Pro activa. Activa el plan para crear tu
-                  landing, subir banners, cambiar imágenes y publicar tus productos.
+                  {isCustomer
+                    ? "Esta es una cuenta de cliente, y las tiendas se crean desde una cuenta de proveedor. Crea una con otro correo para armar tu tienda y publicar tus productos."
+                    : "Crea una con Proveedor Pro: eliges una plantilla, subes tus imágenes y productos, y la publicas cuando esté lista."}
                 </p>
               </div>
 
@@ -415,6 +408,14 @@ export default async function AccountPage({ searchParams }) {
                 </p>
               </div>
 
+              {isCustomer ? (
+                <LogoutButton
+                  to="/registro?role=proveedor"
+                  label="Cerrar sesión y crear cuenta de proveedor"
+                  className=""
+                  style={{ border: 0, borderRadius: 15, background: "#7FE040", color: "#fff", fontWeight: 950, padding: "14px 20px", cursor: "pointer" }}
+                />
+              ) : (
               <Link
                 href="/proveedor-pro"
                 style={{
@@ -430,8 +431,9 @@ export default async function AccountPage({ searchParams }) {
                   textDecoration: "none",
                 }}
               >
-                Suscribirse a Proveedor Pro
+                Crear mi tienda
               </Link>
+              )}
             </div>
           </div>
         </div>
