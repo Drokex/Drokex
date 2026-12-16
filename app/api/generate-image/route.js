@@ -119,7 +119,7 @@ export async function POST(request) {
           }
         } catch (err) {
           console.error("generate-image stream error:", err);
-          send({ type: "error", error: err.message || "Error generando imagen" });
+          send({ type: "error", error: "Error generando imagen" });
         }
         controller.close();
       },
@@ -127,6 +127,6 @@ export async function POST(request) {
 
   } catch (err) {
     console.error("generate-image error:", err);
-    return Response.json({ error: err.message || "Error generando imagen" }, { status: 500 });
+    return Response.json({ error: "Error generando imagen" }, { status: 500 });
   }
 }

@@ -1,5 +1,8 @@
 import nodemailer from "nodemailer";
 
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 export async function POST(request) {
   try {
     const { name, email, subject, message } = await request.json();
@@ -27,19 +30,19 @@ export async function POST(request) {
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 8px 0; color: #666; width: 120px;"><strong>Nombre</strong></td>
-              <td style="padding: 8px 0;">${name}</td>
+              <td style="padding: 8px 0;">${esc(name)}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #666;"><strong>Correo</strong></td>
-              <td style="padding: 8px 0;"><a href="mailto:${email}">${email}</a></td>
+              <td style="padding: 8px 0;"><a href="mailto:${esc(email)}">${esc(email)}</a></td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #666;"><strong>Motivo</strong></td>
-              <td style="padding: 8px 0;">${subject || "No especificado"}</td>
+              <td style="padding: 8px 0;">${esc(subject || "No especificado")}</td>
             </tr>
           </table>
           <hr style="border: none; border-top: 1px solid #eee; margin: 16px 0;" />
-          <p style="white-space: pre-wrap; color: #1a1a1a;">${message}</p>
+          <p style="white-space: pre-wrap; color: #1a1a1a;">${esc(message)}</p>
         </div>
       `,
     });

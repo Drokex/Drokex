@@ -18,6 +18,11 @@ export async function PATCH(request, context) {
       return Response.json({ error: "No autorizado." }, { status: 403 });
     }
     const body = await request.json();
+    if (user.role !== "ADMIN") {
+      // Destacar es decisión de admin: se conserva lo que ya esté guardado.
+      const current = await prisma?.product.findUnique({ where: { id }, select: { featured: true } });
+      body.featured = Boolean(current?.featured);
+    }
     const product = await updateProduct(id, body);
     return Response.json({ product });
   } catch (error) {

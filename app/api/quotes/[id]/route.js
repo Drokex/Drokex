@@ -29,7 +29,11 @@ export async function PATCH(request, context) {
 
   try {
     if (body.action === "respond") {
-      if (session.role !== "ADMIN" && session.role !== "PROVIDER") {
+      const owner = await prisma.quote.findFirst({
+        where: { id, product: { providerId: session.userId } },
+        select: { id: true },
+      });
+      if (session.role !== "ADMIN" && (session.role !== "PROVIDER" || !owner)) {
         return Response.json({ error: "Solo proveedores pueden responder cotizaciones." }, { status: 403 });
       }
       const quote = await respondToQuote(id, { providerPrice: body.providerPrice, providerNote: body.providerNote });

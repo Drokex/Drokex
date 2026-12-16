@@ -17,7 +17,7 @@ export async function POST(request) {
       return Response.json({ error: "No autorizado." }, { status: 401 });
     }
     const body = await request.json();
-    const product = await createProduct(body, user.id);
+    const product = await createProduct(user.role === "ADMIN" ? body : { ...body, featured: false }, user.id);
     return Response.json({ product }, { status: 201 });
   } catch (error) {
     return Response.json(
