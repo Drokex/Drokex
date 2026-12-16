@@ -2,7 +2,7 @@ import { getCurrentSession } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { setSessionCookie } from "@/lib/auth";
 
-const PROMO_CODE = process.env.PLAN_PROMO_CODE || "1234";
+const PROMO_CODE = process.env.PLAN_PROMO_CODE?.trim();
 
 export async function POST(request) {
   const session = await getCurrentSession();
@@ -10,7 +10,7 @@ export async function POST(request) {
 
   const { code } = await request.json();
 
-  if (!code || code.trim() !== PROMO_CODE) {
+  if (!PROMO_CODE || typeof code !== "string" || code.trim() !== PROMO_CODE) {
     return Response.json({ error: "Código incorrecto. Inténtalo de nuevo." }, { status: 400 });
   }
 

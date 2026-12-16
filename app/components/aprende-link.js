@@ -7,22 +7,32 @@ export default function AprendeLink() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   function handleOpen(e) {
     e.preventDefault();
     setPassword("");
-    setError(false);
+    setError("");
     setOpen(true);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (password === "1234") {
-      setOpen(false);
-      router.push("/aprende");
-    } else {
-      setError(true);
+    try {
+      const res = await fetch("/api/aprende-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: password }),
+      });
+      if (res.ok) {
+        setOpen(false);
+        router.push("/aprende");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "No fue posible validar el código.");
+      }
+    } catch {
+      setError("No fue posible validar el código.");
     }
   }
 
@@ -65,7 +75,7 @@ export default function AprendeLink() {
               <input
                 type="password"
                 value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(false); }}
+                onChange={(e) => { setPassword(e.target.value); setError(""); }}
                 placeholder="Código de acceso"
                 autoFocus
                 style={{
@@ -83,7 +93,7 @@ export default function AprendeLink() {
               />
               {error && (
                 <p style={{ color: "#e53e3e", fontSize: "0.82rem", margin: "0.2rem 0 0.6rem" }}>
-                  Código incorrecto. Inténtalo de nuevo.
+                  {error}
                 </p>
               )}
               <button

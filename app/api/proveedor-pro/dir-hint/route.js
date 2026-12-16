@@ -1,10 +1,24 @@
-// Inyecta una landing nueva en el cache del directorio SIN tocar la BD.
+import { getCurrentSession } from "@/lib/current-user";
+import { prisma } from "@/lib/prisma";
+
+// Inyecta una landing nueva en el cache del directorio sin esperar el sync.
 // Llamado inmediatamente después de publicar (flujo optimista) para que
 // el directorio la muestre sin esperar el sync con Supabase.
 export async function POST(request) {
   try {
     const { slug, store } = await request.json();
     if (!slug || !store) return Response.json({ ok: false });
+
+    // Solo el dueño de una tienda publicada (o un admin) puede meterla en el directorio.
+    const session = await getCurrentSession();
+    if (!session?.userId) return Response.json({ ok: false }, { status: 401 });
+    const landing = await prisma.proveedorProLanding.findUnique({
+      where: { slug: String(slug) },
+      select: { userId: true, published: true },
+    });
+    if (!landing?.published || (landing.userId !== session.userId && session.role !== "ADMIN")) {
+      return Response.json({ ok: false }, { status: 403 });
+    }
 
     const entry = {
       slug,
